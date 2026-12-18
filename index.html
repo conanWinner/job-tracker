@@ -1,0 +1,651 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Theo dõi ứng tuyển AI / ADAS</title>
+<style>
+  :root {
+    --bg:#f6f7f9; --panel:#fff; --ink:#1c2733; --muted:#5f6b78; --line:#e2e6eb;
+    --accent:#087d7a; --a:#0b7a3e; --b:#a15c00; --c:#7a3a9a; --o:#3d5a80;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#14181d; --panel:#1c2229; --ink:#e6ebf0; --muted:#9aa6b2; --line:#2c343d;
+      --accent:#3cc1bc; --a:#4cc584; --b:#e0a050; --c:#c08ae0; --o:#8fb0d8; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.5 system-ui, -apple-system, "Segoe UI", Arial, sans-serif; }
+  header { padding:24px 28px 8px; }
+  h1 { margin:0 0 4px; font-size:22px; }
+  .sub { color:var(--muted); margin:0; }
+  .stats { display:flex; gap:10px; flex-wrap:wrap; padding:12px 28px; }
+  .stat { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:8px 14px; min-width:110px; }
+  .stat b { display:block; font-size:20px; }
+  .stat span { color:var(--muted); font-size:12px; }
+  .bar { display:flex; gap:10px; flex-wrap:wrap; align-items:center; padding:8px 28px 14px; }
+  .bar input, .bar select { font:inherit; color:inherit; background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:7px 10px; }
+  .bar input { min-width:240px; flex:1; max-width:380px; }
+  .bar button { font:inherit; color:var(--accent); background:transparent; border:1px solid var(--accent); border-radius:6px; padding:7px 12px; cursor:pointer; }
+  .wrap { padding:0 28px 28px; overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; background:var(--panel); border:1px solid var(--line); border-radius:8px; overflow:hidden; min-width:1250px; }
+  th, td { text-align:left; vertical-align:top; padding:10px 12px; border-bottom:1px solid var(--line); }
+  th { font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); background:var(--bg); position:sticky; top:0; cursor:pointer; user-select:none; white-space:nowrap; }
+  tr:last-child td { border-bottom:none; }
+  .tier { font-weight:700; font-size:12px; padding:2px 8px; border-radius:10px; border:1px solid currentColor; white-space:nowrap; }
+  .tA { color:var(--a); } .tB { color:var(--b); } .tC { color:var(--c); } .tO { color:var(--o); }
+  .role { font-weight:600; }
+  .company { color:var(--muted); font-size:12px; }
+  ul.sk { margin:0; padding-left:16px; }
+  ul.sk li { margin:0 0 2px; }
+  .have { color:var(--a); } .gap { color:var(--b); }
+  .fit p { margin:0 0 4px; }
+  td select, td textarea { font:inherit; color:inherit; background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:5px 6px; width:100%; }
+  td textarea { min-height:56px; resize:vertical; }
+  a { color:var(--accent); }
+  .closed { opacity:.7; }
+  .note { color:var(--muted); font-size:12px; padding:0 28px 24px; }
+  td.c-tier { width:70px; } td.c-role { width:220px; } td.c-exp { width:120px; } td.c-skill { width:330px; }
+  td.c-fit { width:250px; } td.c-status { width:140px; } td.c-note { width:180px; }
+  .tabs { display:flex; gap:6px; padding:4px 28px 0; border-bottom:1px solid var(--line); }
+  .tabs button { font:inherit; color:var(--muted); background:transparent; border:1px solid transparent; border-bottom:none; border-radius:8px 8px 0 0; padding:8px 16px; cursor:pointer; margin-bottom:-1px; }
+  .tabs button.on { color:var(--ink); background:var(--panel); border-color:var(--line); font-weight:600; }
+  .qa { padding:14px 28px 28px; display:grid; gap:14px; }
+  .qa-group { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:14px 16px; }
+  .qa-group h2 { margin:0 0 2px; font-size:16px; }
+  .qa-group .src { color:var(--muted); font-size:12px; margin:0 0 10px; }
+  .qa-item { border-top:1px solid var(--line); padding:10px 0; display:grid; grid-template-columns:minmax(260px,1.2fr) minmax(220px,1fr); gap:6px 18px; }
+  .qa-item:first-of-type { border-top:none; }
+  .qa-q { font-weight:600; }
+  .qa-opt { color:var(--muted); font-size:12px; }
+  .qa-given { font-size:12px; color:var(--a); }
+  .qa-tip { font-size:12px; color:var(--b); }
+  .qa-item textarea { font:inherit; color:inherit; background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:5px 6px; width:100%; min-height:52px; resize:vertical; }
+  @media (max-width: 760px) { .qa-item { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Theo dõi ứng tuyển AI / ADAS</h1>
+  <p class="sub">Đoàn Quang Thắng · dữ liệu tra ngày 05/12/2026 từ trang tuyển dụng VinFast, VinMotion, VinRobotics và LinkedIn. Trạng thái và ghi chú được lưu trong trình duyệt này.</p>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button id="tabJobs" role="tab" data-tab="jobs" class="on">Danh sách job</button>
+  <button id="tabQa" role="tab" data-tab="qa">Câu hỏi hay</button>
+</nav>
+
+<div id="pane-jobs">
+<div class="stats" id="stats"></div>
+
+<div class="bar">
+  <input id="q" type="search" placeholder="Tìm vị trí, công ty, kỹ năng…">
+  <select id="fTier">
+    <option value="">Mọi nhóm</option>
+    <option value="A">A · Nộp ngay</option>
+    <option value="B">B · Đang đóng / chưa rõ</option>
+    <option value="C">C · Cần nhiều kinh nghiệm</option>
+    <option value="O">Ngoài Vingroup</option>
+  </select>
+  <select id="fCompany"><option value="">Mọi công ty</option></select>
+  <select id="fStatus"><option value="">Mọi trạng thái</option></select>
+  <button id="export" title="Tải trạng thái và ghi chú ra file CSV">Xuất CSV</button>
+</div>
+
+<div class="wrap">
+  <table>
+    <thead><tr>
+      <th data-k="tier">Nhóm</th>
+      <th data-k="role">Vị trí</th>
+      <th data-k="exp">Yêu cầu kinh nghiệm</th>
+      <th>Kỹ năng cần</th>
+      <th>Đã có / còn thiếu</th>
+      <th data-k="status">Trạng thái</th>
+      <th>Ghi chú</th>
+      <th>Link</th>
+    </tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+</div>
+<p class="note">Kỹ năng lấy từ phần Requirements của tin tuyển dụng. Với các tin ngoài Vingroup và tin VinDynamics, chi tiết chưa được đọc: mở link để xem đủ yêu cầu. Bấm tiêu đề cột để sắp xếp.</p>
+</div>
+
+<div id="pane-qa" hidden>
+  <p class="note" style="padding:14px 28px 0">Các câu hỏi gặp trong form ứng tuyển, để chuẩn bị trước cho lần nộp sau và cho phỏng vấn. Ô bên phải là câu trả lời của bạn, được lưu cùng chỗ với ghi chú job.</p>
+  <div class="qa" id="qa"></div>
+</div>
+
+<script>
+const STATUSES = ["Chưa nộp","Chuẩn bị CV","Đã nộp","Nhờ giới thiệu","Vòng bài test","Phỏng vấn","Offer","Bị từ chối","Bỏ qua","Đang đóng – chờ mở"];
+const JOBS = [
+  {id:"t-fpttelecom-ai-intern", init:"Đã nộp", initNote:"Nộp TopCV 14/12/2026, có thư giới thiệu tiếng Việt; Gmail có email TopCV “Bạn vừa ứng tuyển thành công vào Công ty Cổ phần viễn thông FPT” (23:44). CV en/pdf/Doan_Quang_Thang_CV_fpttelecom_ai_intern.pdf. Người dùng tự tích đồng ý dữ liệu và bấm nộp", tier:"B", company:"FPT Telecom", role:"Thực tập sinh AI (Nghiên cứu và phát triển ứng dụng)", loc:"Hà Nội (FPT Tower, Cầu Giấy), onsite T2–T6",
+   exp:"SV năm 3/năm cuối CNTT, tuổi 20–22, không cần kinh nghiệm; tuyển 1 người", skills:["Python/JS/Java/C#/SQL","Cơ sở dữ liệu, phân tích bài toán","Phát triển web/app, mô hình dữ liệu","Xử lý, chuẩn hóa dữ liệu; kiểm thử"],
+   have:"SV năm 4 KTPM, 22 tuổi, Python/SQL/Flask/Spring Boot, thực tập AI VinFast", gap:"Ở Hà Nội, onsite toàn thời gian; mô tả thiên về phát triển hệ thống nội bộ hơn nghiên cứu AI",
+   link:"https://www.topcv.vn/brand/fpt-telecom/tuyen-dung/thuc-tap-sinh-ai-nghien-cuu-va-phat-trien-ung-dung-j2370191.html"},
+  {id:"o-crossian-junior-ds", init:"Đã nộp", initNote:"Nộp 14/12/2026 qua Cake HR của Crossian (talent.cake.hr/jobs/3820d2b6-dcfe-4b45-b40a-22fbaf5f158b), CV en/pdf/Doan_Quang_Thang_CV_crossian_junior_ds.pdf. Người dùng tự tích Terms và bấm Apply, báo đã nộp; chưa có email xác nhận", tier:"B", company:"Crossian", role:"Junior Data Scientist – Meta Performance", loc:"Hà Nội / TP.HCM, onsite",
+   exp:"Fresh graduate, ≥6 tháng kinh nghiệm DS/ML/DA (tính cả thực tập)", skills:["Xác suất, thống kê, toán rời rạc","A/B test, hypothesis testing, regression","XGBoost/LightGBM, feature engineering","Python (pandas, NumPy), SQL","Backtest, sensitivity analysis"],
+   have:"Giải Ba HSG Toán tỉnh + giải NCKH (điểm cộng ghi rõ trong tin); thiết kế thí nghiệm, bootstrap CI ở VinFast; pandas/SQL", gap:"Chưa tốt nghiệp (2027); chưa dùng XGBoost/LightGBM trong dự án; thực tập VinFast chỉ 6 tuần, tin cần ≥6 tháng (chỉ bù được bằng NCKH, dự án lịch); tin ưu tiên trường kỹ thuật lớn",
+   link:"https://itviec.com/it-jobs/junior-data-scientist-meta-performance-crossian-1211"},
+  {id:"o-crossian-decision-sci", init:"Đã nộp", initNote:"Nộp 14/12/2026 qua Cake HR (talent.cake.hr/jobs/22114a05-d068-4ff5-b8a4-846ba456f59d), CV en/pdf/Doan_Quang_Thang_CV_crossian_decision_scientist.pdf. Người dùng tự tích Terms và bấm Apply, báo đã nộp; chưa có email xác nhận", tier:"B", company:"Crossian", role:"Associate Decision Scientist (Data Science) – Meta Performance", loc:"Hà Nội / TP.HCM, onsite",
+   exp:"Fresh graduate hoặc dưới 1 năm kinh nghiệm", skills:["Toán rời rạc, xác suất thống kê","Thiết kế luật quyết định, backtest","Thí nghiệm có kiểm soát","Python, SQL, Snowflake"],
+   have:"Giải Toán + NCKH, thiết kế thí nghiệm VinFast, Python/SQL", gap:"Chưa tốt nghiệp; chưa dùng Snowflake; vai trò thiên về kinh doanh quảng cáo Meta hơn AI",
+   link:"https://itviec.com/it-jobs/associate-decision-scientist-data-science-crossian-1632"},
+  {id:"vf-perception", init:"Đã nộp", initNote:"Đã nộp qua Zoho 06/12/2026 (VinFast báo Success); CV: en/pdf/Doan_Quang_Thang_CV_vinfast_perception.pdf", tier:"A", company:"VinFast", role:"AI Engineer – Perception for Autonomous Driving Systems", loc:"Hà Nội",
+   exp:"Có cấp Junior (có mentor); Senior 3+ năm; Expert 8+ năm",
+   skills:["Cử nhân trở lên: CS, Điện – Điện tử, Robotics","Deep learning cho perception lái tự động","Senior: triển khai model, làm chủ pipeline, train model end-to-end driving / dự đoán quỹ đạo"],
+   have:"Thực tập SLAM tại VinFast, YOLOv11, 2 bài báo CV", gap:"E2E driving, trajectory prediction, dữ liệu đa camera",
+   link:"https://vinfast.zohorecruit.com/jobs/Careers/789504000039002215/AI-Engineer---Perception-for-Autonomous-Driving-Systems"},
+  {id:"vf-logdata", init:"Đã nộp", initNote:"Đã nộp qua Zoho 06/12/2026 (bạn tự bấm gửi); CV: en/pdf/Doan_Quang_Thang_CV_vinfast_adas_log_data.pdf", tier:"A", company:"VinFast", role:"ADAS Vehicle Log & Data Analysis Engineer", loc:"Hà Nội",
+   exp:"Không ghi số năm",
+   skills:["Phân tích log CAN, log hệ thống ADAS, telemetry xe","Giải mã tín hiệu CAN bằng file DBC","Python: Pandas, NumPy, Matplotlib/Plotly; SQL là điểm cộng","Vector CANoe/CANalyzer, MATLAB/Simulink","Làm báo cáo, dashboard cho người không chuyên; hỗ trợ tìm nguyên nhân lỗi, hồ sơ an toàn"],
+   have:"Đã dùng dữ liệu CAN để tính scale khi thực tập; Python, pandas", gap:"File DBC, CANoe/CANalyzer, MATLAB",
+   link:"https://vinfast.zohorecruit.com/jobs/Careers/789504000036755377/ADAS-Vehicle-Log-Data-Analysis-Engineer"},
+  {id:"vm-robotics", init:"Đã nộp", initNote:"Đã gửi email [email ẩn] 06/12/2026 (tiêu đề: Robotics Engineer); CV en/pdf/Doan_Quang_Thang_CV_vinmotion_robotics.pdf", tier:"A", company:"VinMotion", role:"Robotics Engineer", loc:"Hà Nội",
+   exp:"Trang không ghi",
+   skills:["Thuật toán và phần mềm robot trên ROS/ROS2","State estimation, motion planning","SLAM: định vị và lập bản đồ","Inverse kinematics, trajectory planning, force control","Mô phỏng: Gazebo, MuJoCo, Isaac Gym","Tích hợp, debug trên robot thật"],
+   have:"ORB-SLAM3, đánh giá quỹ đạo ATE/RPE, C++", gap:"ROS2, IK, Gazebo/MuJoCo/Isaac",
+   link:"https://vinmotion.net/en/careers/"},
+  {id:"vm-nav", init:"Đã nộp", initNote:"Đã gửi email [email ẩn] 06/12/2026 (tiêu đề: AI Navigation Engineer); CV en/pdf/Doan_Quang_Thang_CV_vinmotion_ai_navigation.pdf", tier:"A", company:"VinMotion", role:"AI Navigation Engineer", loc:"Hà Nội",
+   exp:"Trang không ghi",
+   skills:["Bằng CS, AI, Robotics, Cơ điện tử…","Python + PyTorch/TensorFlow/JAX, code chất lượng production","RL online/offline: PPO, SAC; reward engineering, tuning","Mô phỏng: NVIDIA Isaac Gym/Lab, MuJoCo","Localization, sensor fusion, navigation cổ điển và dựa trên học","Điểm cộng: robot thật, bài báo, open source"],
+   have:"Định vị bằng SLAM, kết hợp CAN/camera, thiết kế metric đánh giá", gap:"Reinforcement Learning, mô phỏng Isaac",
+   link:"https://vinmotion.net/en/careers/"},
+  {id:"vm-ai", init:"Đã nộp", initNote:"Đã gửi email [email ẩn] 06/12/2026 (tiêu đề: AI Engineer); CV en/pdf/Doan_Quang_Thang_CV_vinmotion_ai_hri.pdf", tier:"A", company:"VinMotion", role:"AI Engineer", loc:"Hà Nội",
+   exp:"Trang không ghi",
+   skills:["Thuật toán thao tác (manipulation): bàn tay khéo, gắp – đặt","Deep RL cho thao tác; motion planning, MPC, trajectory optimization","ASR và TTS cho tương tác giọng nói thời gian thực","Fine-tune LLM (GPT, BERT, Whisper, Llama) cho hội thoại","AI đa phương thức: hình ảnh, giọng nói, văn bản"],
+   have:"Fine-tune 5 LLM nhỏ (Qwen, ViT5), nhận dạng giọng nói (Imagine Cup)", gap:"RL, manipulation, MPC, TTS",
+   link:"https://vinmotion.net/en/careers/"},
+  {id:"vf-asr", init:"Đã nộp", initNote:"Đã nộp qua Zoho 06/12/2026 (bạn tự bấm gửi); CV: en/pdf/Doan_Quang_Thang_CV_vinfast_speech_asr.pdf", tier:"A", company:"VinFast", role:"Speech ASR AI Engineer", loc:"Hà Nội",
+   exp:"Không ghi số năm",
+   skills:["Cử nhân CS, AI, Điện tử","Nền tảng ML/DL, xử lý tiếng nói và âm thanh","Train, fine-tune ASR: Icefall, WeNet, Kaldi, ESPnet, NeMo","Tối ưu suy luận: ONNX Runtime, Triton, TensorRT, CUDA","AI trên thiết bị: quantization, pruning","Python và C/C++; Android SDK/NDK, JNI là điểm cộng","Linux, Docker, Git, CI/CD (Jenkins)"],
+   have:"Phát hiện lỗi phát âm tiếng Việt, Python, C++, Git, Linux", gap:"Toolkit ASR, ONNX/TensorRT, Android, Docker",
+   link:"https://vinfast.zohorecruit.com/jobs/Careers/789504000033985151/Speech-ASR-AI-Engineer"},
+  {id:"vf-embedded", init:"Đã nộp", initNote:"Đã nộp qua Zoho 06/12/2026 (bạn tự bấm gửi); CV: en/pdf/Doan_Quang_Thang_CV_vinfast_embedded_ai.pdf", tier:"A", company:"VinFast", role:"Embedded AI Software Engineer (Junior/Senior/Expert)", loc:"Hà Nội",
+   exp:"Có cấp Junior",
+   skills:["C/C++ vững, Python","Hiểu CNN/DNN, tensor, computational graph, toán tử mạng nơ-ron","ONNX và ít nhất một runtime suy luận nhúng / SDK accelerator","FP32/FP16/INT8, quantization PTQ/QAT, tối ưu model","CPU/GPU/DSP/NPU; multithreading, quản lý bộ nhớ, IPC; profiling","Điểm cộng: Qualcomm QNN, TensorRT/Jetson, TI TIDL, OpenCV/GStreamer, ADAS"],
+   have:"C++, CV, đo CPU/RAM khi thực tập", gap:"ONNX, quantization, NPU/DSP, lập trình nhúng",
+   link:"https://vinfast.zohorecruit.com/jobs/Careers/789504000037920224/Embedded-AI-Software-Engineer-Junior-Senior-Expert-"},
+
+  {id:"vr-intern", tier:"B", company:"VinRobotics", role:"Internship – VinRobotics Talent Program", loc:"Hà Nội / TP.HCM", closed:true,
+   exp:"Sinh viên năm 3–4 · TẠM ĐÓNG (đủ người)",
+   skills:["Sinh viên năm 3–4: Cơ điện tử, CS, AI, Robotics","Nền tảng lập trình / kỹ thuật vững, tự học tốt","Đọc và viết tài liệu kỹ thuật tiếng Anh","Test và debug phần mềm cơ bản","Điểm cộng: dự án, nghiên cứu, cuộc thi AI/robot; GitHub","Chọn mảng: Perception, SLAM/Navigation, Teleop & mô phỏng, Foundation model (VLA/VLM), RL, Control/MPC, Phần cứng"],
+   have:"Đúng đối tượng; mảng SLAM/Perception khớp; GitHub, Hugging Face, 2 bài báo", gap:"Tiếng Anh B2 (sắp thi)",
+   link:"https://vinrobotics.net/career/internship-vin-robotics-talent-program"},
+  {id:"vr-fresh", tier:"B", company:"VinRobotics", role:"Fresh Graduate – VinRobotics Talent Program", loc:"Hà Nội / TP.HCM", closed:true,
+   exp:"Mới tốt nghiệp · TẠM ĐÓNG",
+   skills:["Tốt nghiệp loại Giỏi / Xuất sắc: Robotics, Cơ điện tử, CS, Tự động hóa, AI","Thành thạo công cụ theo hướng chuyên sâu: AI, mô phỏng, phần cứng, dữ liệu","Test, debug, tối ưu hệ thống","Tài liệu kỹ thuật tiếng Anh"],
+   have:"GPA 3.51/4.0", gap:"Chưa tốt nghiệp (dự kiến 2027)",
+   link:"https://vinrobotics.net/career/fresh-graduates-vin-robotics-talent-program"},
+  {id:"vr-residency", tier:"B", company:"VinRobotics", role:"Residency – VinRobotics Talent Program", loc:"Hà Nội / TP.HCM",
+   exp:"Đã có bằng (Giỏi trở lên) hoặc Thạc sĩ",
+   skills:["Bằng Kỹ sư/Cử nhân loại Giỏi trở lên, hoặc Thạc sĩ (ưu tiên hướng nghiên cứu)","Dự án nghiên cứu nghiêm túc, có báo cáo, bài báo, preprint","Lợi thế lớn: công bố, poster, bằng sáng chế, đóng góp open source","Thư giới thiệu"],
+   have:"2 bài báo, Giải Nhất NCKH", gap:"Chưa có bằng; cần thư giới thiệu",
+   link:"https://vinrobotics.net/career/residency-vin-robotics-talent-program"},
+  {id:"vd-nlp", tier:"B", company:"VinDynamics", role:"NLP Researcher", loc:"Hà Nội (?)",
+   exp:"Chưa đọc được chi tiết",
+   skills:["Chưa đọc được tin (LinkedIn cần đăng nhập). Mở link để xem."],
+   have:"NLP tiếng Việt, fine-tune LLM", gap:"—",
+   link:"https://vn.linkedin.com/jobs/view/nlp-researcher-at-vindynamics-4496693878"},
+
+  {id:"vf-autolabel", tier:"C", company:"VinFast", role:"AI Engineer – Foundation Models & Auto-Labeling", loc:"Hà Nội",
+   exp:"3+ năm",
+   skills:["BS/MS/PhD: CS, AI, Robotics, Điện","Foundation model cho tự động gán nhãn dữ liệu lái xe","3+ năm ở vị trí tương tự"],
+   have:"Gán nhãn dữ liệu, Depth Anything V2, YOLO", gap:"Kinh nghiệm đi làm",
+   link:"https://vinfast.zohorecruit.com/jobs/Careers/789504000038772562/AI-Engineer---Foundation-Models-Auto-Labeling-for-Autonomous-Driving"},
+  {id:"vf-3drecon", tier:"C", company:"VinFast", role:"AI Engineer – 3D Reconstruction, Neural Rendering & Digital Twin", loc:"Hà Nội",
+   exp:"3+ năm",
+   skills:["BS/MS/PhD: CS, AI, Robotics, Đồ họa máy tính","Tái tạo 3D, neural rendering (NeRF / Gaussian Splatting), digital twin","3+ năm ở vị trí tương tự"],
+   have:"Tái tạo điểm 3D bằng SLAM, đánh giá bằng LiDAR", gap:"NeRF / Gaussian Splatting",
+   link:"https://vinfast.zohorecruit.com/jobs/Careers/789504000039002173/AI-Engineer---3D-Reconstruction-Neural-Rendering-Digital-Twin"},
+  {id:"vf-map", tier:"C", company:"VinFast", role:"Software Engineer – Map Pipeline & Automation", loc:"Hà Nội",
+   exp:"3+ năm",
+   skills:["3+ năm: software / data engineering, robotics, geospatial","Pipeline dữ liệu bản đồ, tự động hóa","Cử nhân/Thạc sĩ CS, Robotics, Software Engineering","Điểm cộng: React / TypeScript cho công cụ trực quan hóa"],
+   have:"ReactJS, Python, bản đồ điểm SLAM", gap:"Kinh nghiệm đi làm, geospatial",
+   link:"https://vinfast.zohorecruit.com/jobs/Careers/789504000039825431/Software-Engineer---Map-Pipeline-Automation"},
+  {id:"vf-speechai", tier:"C", company:"VinFast", role:"Speech AI Engineer", loc:"Hà Nội",
+   exp:"2+ năm",
+   skills:["Cử nhân CS, AI trở lên","Tối thiểu 2 năm AI/ML về tiếng nói, âm thanh (ASR, audio understanding) hoặc LLM audio/đa phương thức"],
+   have:"Dự án phát âm tiếng Việt", gap:"2 năm kinh nghiệm",
+   link:"https://vinfast.zohorecruit.com/jobs/Careers/789504000033985136/Speech-AI-Engineer"},
+  {id:"vf-neural", tier:"C", company:"VinFast", role:"AI Engineer – Neural Scene Reconstruction", loc:"Hà Nội",
+   exp:"5+ năm",
+   skills:["5+ năm ML, CV, đồ họa máy tính, robotics","Tái tạo cảnh 3D, neural rendering"],
+   have:"SLAM, điểm 3D", gap:"5 năm kinh nghiệm",
+   link:"https://vinfast.zohorecruit.com/jobs/Careers/789504000039825418/AI-Engineer---Neural-Scene-Reconstruction"},
+  {id:"vf-sim", tier:"C", company:"VinFast", role:"AI Engineer – Simulation & Scenario Validation", loc:"Hà Nội",
+   exp:"5+ năm",
+   skills:["5+ năm: lái tự động, robotics, hệ thống ô tô, mô phỏng, kiểm định phần mềm","Mô phỏng, kiểm chứng kịch bản cho hệ lái tự động"],
+   have:"Thiết kế thí nghiệm có kiểm soát", gap:"5 năm kinh nghiệm, công cụ mô phỏng",
+   link:"https://vinfast.zohorecruit.com/jobs/Careers/789504000039825446/AI-Engineer-%E2%80%93-Simulation-Scenario-Validation"},
+  {id:"vf-fusion", tier:"C", company:"VinFast", role:"Sensor Fusion Engineer", loc:"Hà Nội",
+   exp:"5+ năm",
+   skills:["5+ năm kinh nghiệm thực tế","Multi-sensor fusion, lựa chọn mục tiêu (target selection)","Bằng CS, Ô tô, Robotics, Cơ điện tử, Điều khiển"],
+   have:"Kết hợp camera + CAN", gap:"5 năm, Kalman/EKF trên xe",
+   link:"https://vinfast.zohorecruit.com/jobs/Careers/789504000038309751/Sensor-Fusion-Engineer"},
+  {id:"vf-llm", tier:"C", company:"VinFast", role:"Foundation AI Engineer (LLM)", loc:"Hà Nội",
+   exp:"5+ năm",
+   skills:["5+ năm train/fine-tune LLM, hoặc nghiên cứu sâu DL/NLP","Benchmark nội bộ, đánh giá tự động và bởi người, safety/alignment"],
+   have:"Fine-tune 5 LLM nhỏ, đánh giá có khoảng tin cậy", gap:"5 năm kinh nghiệm",
+   link:"https://vinfast.zohorecruit.com/jobs/Careers/789504000033985092/Foundation-AI-Engineer-LLM-"},
+
+  {id:"o-nvidia", tier:"O", company:"NVIDIA", role:"AI Research Intern, TAO Multi-Modal Model Development – 2026", loc:"Hà Nội / TP.HCM",
+   exp:"Intern", skills:["Chưa đọc chi tiết: model đa phương thức (TAO). Mở link để xem."], have:"CV + NLP, 2 bài báo", gap:"—",
+   link:"https://vn.linkedin.com/jobs/view/ai-research-intern-tao-multi-modal-model-development-2026-at-nvidia-4457667188"},
+  {id:"o-hitachi", init:"Chuẩn bị CV", initNote:"Nộp qua Workday (hitachi.wd1.myworkdayjobs.com, R0148765); cần người dùng tạo tài khoản Workday", tier:"O", company:"Hitachi Digital Services", role:"Embedded/Edge AI Intern", loc:"Đà Nẵng",
+   exp:"Intern", skills:["Chưa đọc chi tiết: AI trên thiết bị biên. Mở link để xem."], have:"Ở Đà Nẵng, C++, CV", gap:"—",
+   link:"https://vn.linkedin.com/jobs/view/embedded-edge-ai-intern-at-hitachi-digital-services-4494965595"},
+  {id:"o-fpt-software-ai", init:"Đã nộp", initNote:"Đã nộp Google Form Early Career FSOFT 10/12/2026 (chọn địa điểm Đà Nẵng, lương [ẩn], bắt đầu 15/12); CV en/pdf/Doan_Quang_Thang_CV_fpt_software_fresher_ai.pdf", tier:"O", company:"FPT Software", role:"Fresher AI Engineer", loc:"Đà Nẵng (tin của FSOFT HCM)",
+   exp:"SV năm 4 / mới tốt nghiệp", skills:["AI/GenAI","Computer Vision","Data/ML","GPA ≥3.2","IELTS 6.0+"], have:"GPA 3.51, GenAI (Qwen/LoRA), CV (YOLO, SLAM), giải thưởng + 2 bài báo", gap:"Chưa có chứng chỉ tiếng Anh (sắp thi B2)",
+   link:"https://forum.uit.edu.vn/t/fpt-software-hcm-tuyen-dung-fresher-ai-engineer/164826"},
+  {id:"o-gameloft-ai-intern", init:"Đã nộp", initNote:"LinkedIn Easy Apply 10/12/2026 (Application submitted); lương [ẩn], 6 tháng, từ 15/12; CV en/pdf/Doan_Quang_Thang_CV_gameloft_ai_intern.pdf", tier:"O", company:"Gameloft Saigon", role:"AI Engineer Intern (Project: Talking Toy)", loc:"TP.HCM",
+   exp:"Intern", skills:["Python","LLM API/prompt/RAG","ML/CV classification + detection","1 dự án AI có demo"], have:"Qwen/LoRA, đánh giá model, JSON 100% hợp lệ, YOLO/ResNet, app phát âm cho trẻ em", gap:"Chưa có RAG/agent thực tế, tiếng Anh Intermediate",
+   link:"https://www.linkedin.com/jobs/view/4500208298/"},
+  {id:"o-foxai-ai-intern", init:"Đã nộp", initNote:"Form fox.ai.vn lỗi 500 → gửi email [email ẩn] 10/12/2026 (đã thấy trong Đã gửi); CV en/pdf/Doan_Quang_Thang_CV_foxai_ai_intern.pdf", tier:"O", company:"Fox.ai (FOXAI)", role:"Thực tập sinh AI Engineer", loc:"Hà Nội",
+   exp:"SV năm 3+", skills:["Python","NumPy/Pandas/sklearn","ML/DL","NLP/CV/Chatbot/OCR"], have:"NLP (Qwen/ViT5), CV (YOLO/ResNet), Python", gap:"Làm onsite ở Hà Nội",
+   link:"https://www.linkedin.com/jobs/view/4500285301/"},
+  {id:"o-hongleong-ds", init:"Vòng bài test", initNote:"HR XÁC NHẬN 16/12/2026: tổng hợp bài trong tuần này, báo kết quả và vòng phỏng vấn trong tuần sau (21–25/12). ĐÃ NỘP BÀI TEST 16/12/2026 15:45 (trả lời thread, CC anh Long; báo cáo Word + benchmark_table.csv + code zip). Chờ mời walkthrough 30 phút | 14/12: nhận email bài test take-home (benchmark ngành + scorecard + review AI). HẠN 16:00 thứ Tư 16/12/2026, trả lời đúng thread, CC [email ẩn]. Bản nháp ở hongleong_test_20261214/out/, người dùng cần viết Part D | LinkedIn Easy Apply 10/12/2026 (Application submitted); CV en/pdf/Doan_Quang_Thang_CV_hongleong_data_scientist.pdf", tier:"O", company:"Hong Leong Bank Vietnam", role:"Trainee, Data Scientist", loc:"TP.HCM",
+   exp:"SV năm cuối / mới tốt nghiệp", skills:["Python (pandas, sklearn)","SQL","Thống kê","XGBoost/LightGBM","Gini/KS, PSI"], have:"Python, pandas, sklearn, bootstrap CI, đánh giá model", gap:"Chưa làm credit scorecard, Power BI",
+   link:"https://www.linkedin.com/jobs/view/4500683209/"},
+  {id:"o-aladin-data-ai", init:"Bị từ chối", initNote:"BỊ TỪ CHỐI 16/12/2026 (thư cảm ơn của HR Aladin, hồ sơ được bảo lưu). Trước đó: LinkedIn Easy Apply 10/12/2026 (Application submitted); CV en/pdf/Doan_Quang_Thang_CV_aladin.pdf", tier:"O", company:"Aladin Technology", role:"TALENT DATA-AI CANDIDATES", loc:"Hà Nội",
+   exp:"SV năm 3–4 / mới tốt nghiệp", skills:["Python/Java","FastAPI","LangGraph","pandas/PyTorch","SQL"], have:"Python, Java, PyTorch, pandas, SQL, giải thưởng + bài báo", gap:"Chưa dùng FastAPI/LangGraph",
+   link:"https://www.linkedin.com/jobs/view/4499307898/"},
+  {id:"o-avepoint-dn", init:"Bỏ qua", initNote:"Cần bằng tốt nghiệp, C#, Hadoop", tier:"O", company:"AvePoint", role:"Junior AI Engineer", loc:"Đà Nẵng",
+   exp:"Junior", skills:["Chưa đọc chi tiết. Mở link để xem."], have:"—", gap:"—",
+   link:"https://vn.linkedin.com/jobs/view/junior-ai-engineer-at-avepoint-4435030526"},
+  {id:"o-avepoint-hn", init:"Bỏ qua", initNote:"Cần bằng tốt nghiệp, C#, Hadoop", tier:"O", company:"AvePoint", role:"Junior AI Engineer", loc:"Hà Nội",
+   exp:"Junior", skills:["Chưa đọc chi tiết. Mở link để xem."], have:"—", gap:"—",
+   link:"https://vn.linkedin.com/jobs/view/junior-ai-engineer-at-avepoint-4450452440"},
+  {id:"o-geocomply", init:"Chuẩn bị CV", initNote:"Form Lever đã điền + gắn en/pdf/Doan_Quang_Thang_CV_geocomply_ml_intern.pdf; còn chờ người dùng bấm Submit + giải hCaptcha (2 lần báo lỗi xác minh)", tier:"O", company:"GeoComply", role:"Machine Learning Engineer Intern", loc:"TP.HCM",
+   exp:"Intern", skills:["Chưa đọc chi tiết. Mở link để xem."], have:"—", gap:"—",
+   link:"https://vn.linkedin.com/jobs/view/machine-learning-engineer-intern-at-geocomply-4493629522"},
+  {id:"o-kms", init:"Bỏ qua", initNote:"Cần bảng điểm + tiếng Anh lưu loát", tier:"O", company:"KMS Technology", role:"Agentic AI Engineering Intern", loc:"TP.HCM",
+   exp:"Intern", skills:["Chưa đọc chi tiết: agentic AI. Mở link để xem."], have:"n8n, LLM", gap:"—",
+   link:"https://vn.linkedin.com/jobs/view/agentic-ai-engineering-intern-at-kms-technology-inc-4489912493"},
+  {id:"o-phenikaa", tier:"O", company:"Phenikaa-X", role:"Machine Learning Engineer – E2E Driving and VLA", loc:"Hà Nội",
+   exp:"Chưa rõ", skills:["Chưa đọc chi tiết: lái tự động end-to-end, VLA. Mở link để xem."], have:"ADAS/SLAM", gap:"—",
+   link:"https://vn.linkedin.com/jobs/view/machine-learning-engineer-e2e-driving-and-vla-at-phenikaa-x-4486227614"},
+  {id:"o-thichhoc", init:"Phỏng vấn", initNote:"17/12/2026: mời PHỎNG VẤN online 09:00 thứ Bảy 19/12/2026 qua Google Meet ([link ẩn]), nội dung: bài video RSA, dự án trong CV, công việc. Người dùng đã trả lời xác nhận tham gia 17/12 | Nộp form thichhoc.com 06/12/2026, CV tiếng Việt pdf/Doan_Quang_Thang_CV_VI_1_trang.pdf; trang báo 'Đã nhận hồ sơ'", tier:"O", company:"Thích Học (thichhoc.com)", role:"Thực tập sinh Software Engineer (AI Application)", loc:"Đà Nẵng",
+   exp:"Intern", skills:["Ứng dụng AI cho sản phẩm học tập"], have:"LLM, NLP tiếng Việt, web", gap:"—",
+   link:"https://thichhoc.com/tuyen-dung/thuc-tap-sinh-software-engineer"},
+  {id:"o-circa", init:"Vòng bài test", initNote:"14/12: Buymed gửi email Assessment Received, đã nhận bài test, chờ phản hồi | LinkedIn Easy Apply 06/12/2026, CV en/pdf/Doan_Quang_Thang_CV_applied_ai_intern.pdf", tier:"O", company:"Circa Pharmacy (Buymed)", role:"(Intern) Applied AI Engineer", loc:"TP.HCM",
+   exp:"Intern", skills:["Applied AI, LLM"], have:"LLM fine-tune LoRA, NLP, deploy", gap:"—",
+   link:"https://www.linkedin.com/jobs/view/4494808609/"},
+  {id:"o-eon", init:"Đã nộp", initNote:"LinkedIn Easy Apply 06/12/2026, CV applied_ai_intern; trả lời: chưa có bằng cử nhân, không làm thứ Bảy, IQ 140+ Yes", tier:"O", company:"EON TECH", role:"AI Developer Intern", loc:"TP.HCM (on-site, full-time)",
+   exp:"Intern", skills:["Pattern recognition, neural networks","NLP: phân loại, tóm tắt, chatbot","Python, PyTorch/TensorFlow/scikit-learn","Tiếng Anh giao tiếp kỹ thuật"], have:"PyTorch, NLP tiếng Việt, LLM", gap:"Tiếng Anh mới ở mức limited working",
+   link:"https://www.linkedin.com/jobs/view/4456142142/"},
+  {id:"o-rosenxt", init:"Chưa nộp", initNote:"Nộp qua Workday (cần tài khoản). Tin cần 28 giờ/tuần trong 6 tháng, on-site HCM; người dùng bắt đầu lúc nào cũng được", tier:"O", company:"Rosenxt Group", role:"AI Engineer Intern – With Allowance", loc:"TP.HCM",
+   exp:"SV năm 3/4", skills:["Python, backend, REST API","ML, NLP, GenAI, fine-tune LLM","Git, testing, tiếng Anh tốt"], have:"LLM, NLP, Flask/Spring Boot", gap:"Tiếng Anh",
+   link:"https://www.linkedin.com/jobs/view/4495950843/"},
+  {id:"o-tpbank-ds", init:"Đã nộp", initNote:"Nộp tuyendung.tpb.vn 07/12/2026 (hạn 15/12), CV en/pdf/Doan_Quang_Thang_CV_tpbank_data_scientist.pdf; có email xác nhận. TPBank nhắc nên up thêm CV theo mẫu TPBank", tier:"O", company:"TPBank", role:"[HN] Tập sự tiềm năng Data Analyst & Data Scientist", loc:"Hà Nội",
+   exp:"SV năm cuối / mới tốt nghiệp, ≤1 năm kinh nghiệm", skills:["Học lực Khá trở lên","CNTT, Khoa học dữ liệu, AI, Toán–Thống kê…","Làm toàn thời gian"], have:"GPA 3.51, phân tích thí nghiệm có CI, ML/LLM", gap:"SQL, mảng ngân hàng",
+   link:"https://www.linkedin.com/jobs/view/4496698392/"},
+  {id:"o-eureka", init:"Bị từ chối", initNote:"14/12: email từ chối (chọn ứng viên kinh nghiệm phù hợp hơn) | Nộp Breezy HR 07/12/2026, CV en/pdf/Doan_Quang_Thang_CV_eureka_cv_engineer.pdf + cover letter; lương [ẩn]; trang báo Application Submitted", tier:"O", company:"Eureka Robotics", role:"AI Engineer (Computer Vision) – Mid junior to Senior", loc:"Hà Nội",
+   exp:"Nhận fresh graduate nếu có thành tích; 1+ năm DL/CV", skills:["Python/C++, Git, shell","PyTorch, ONNX, TensorRT","Calibration, multi-view geometry","Detection, segmentation, pose, 3D reconstruction"], have:"SLAM/3D, YOLO, C++, 2 bài báo", gap:"ONNX/TensorRT, deploy production",
+   link:"https://www.linkedin.com/jobs/view/4492820263/"},
+  {id:"o-avepoint-fresher", init:"Bị từ chối", initNote:"11/12: email từ chối sau khi xem CV, AvePoint giữ hồ sơ cho vị trí phù hợp sau | LinkedIn Easy Apply 07/12/2026 (tin đăng cùng ngày, ~4 người nộp), CV en/pdf/Doan_Quang_Thang_CV_avepoint_ai_engineer.pdf; trả lời: chưa có bằng, 0 năm KN AI, tiếng Anh Conversational", tier:"O", company:"AvePoint", role:"Fresher/Junior AI Engineer (Hà Nội / Đà Nẵng)", loc:"Đà Nẵng",
+   exp:"Fresher/Junior", skills:["NN, ML, NLP, xử lý ảnh, CV cho chatbot, search","TensorFlow/PyTorch/YOLO","Python và C#","Tiếng Anh giao tiếp tốt"], have:"PyTorch, YOLO, NLP tiếng Việt, Python", gap:"C#, bằng tốt nghiệp, tiếng Anh",
+   link:"https://www.linkedin.com/jobs/view/4498043234/"},
+  {id:"o-hitachi-fs", init:"Bỏ qua", initNote:"Job dev full-stack, người dùng chỉ tìm job AI. GPA ≥3.2 (đạt 3.51), dùng công cụ AI (Claude/Cursor), React + Java/Python; 115 người đã nộp. Kiểm tra cách nộp (có thể Workday)", tier:"O", company:"Hitachi Digital Services", role:"AI-Driven Full Stack Intern (Java/C#/NodeJS)", loc:"Đà Nẵng",
+   exp:"Intern (đang học ĐH)", skills:["GPA ≥ 3.2","AI-assisted dev: Copilot, Claude, Cursor","Angular/React/Vue","Java/Python/C#","AWS/Azure cơ bản"], have:"GPA 3.51, ReactJS, Spring Boot, Flask, dùng Claude Code", gap:"Cloud",
+   link:"https://www.linkedin.com/jobs/view/4481161742/"},
+  {id:"o-bosch-ai", init:"Đã nộp", initNote:"ĐÃ NỘP 14/12/2026, email xác nhận của Bosch qua SmartRecruiters lúc 23:51. Chờ kết quả lọc hồ sơ | 14/12 tối: người dùng gửi lại tin qua Cake (cake.me cần tạo tài khoản), nên điền lại form SmartRecruiters (publication 4947632a…): đã gắn CV (xuất lại từ HTML mới), thư en/letter_bosch_ai_intern.txt, thành phố Đà Nẵng, link Hugging Face. SmartRecruiters (hạn 16/12/2026; PV 10, 15, 17/12). CV en/pdf/Doan_Quang_Thang_CV_bosch_genai_intern.pdf + thư. Người dùng xác nhận làm full-time HCM 04/01–25/06/2027 và xin được giấy giới thiệu VKU. Form điền xong nhưng Brave ngắt kết nối trước khi gửi", tier:"O", company:"Bosch Global Software Technologies", role:"AI Engineer Intern (Internship Program Q1 2027)", loc:"TP.HCM (Etown, Tân Bình)",
+   exp:"SV năm 3/cuối", skills:["GenAI cho e-learning, AI tutor","Train/đánh giá mô hình AI/ML, chuẩn bị dữ liệu","Python/C++, PyTorch/TensorFlow","Prompt engineering, fine-tune","Giấy giới thiệu của trường (bắt buộc)"], have:"Fine-tune 5 LLM tiếng Việt, app phát âm (Imagine Cup), PyTorch", gap:"Tiếng Anh",
+   link:"https://jobs.smartrecruiters.com/BoschGroup/744000164986785-ai-engineer-intern"},
+  {id:"o-mb-trainee", init:"Đã nộp", initNote:"Nộp 16/12/2026 trên careers.mbbank.com.vn (mã 2025TD924): máy chủ trả về OK. Người dùng báo đã tạo xong tài khoản MB Careers (16/12). CV en/pdf/Doan_Quang_Thang_CV_mb_ai_trainee.pdf. 11/12/2026: ĐÃ NỘP vào MB qua tin TopCV AI Engineer All Level (t-mb-ai-all, cùng CV mb_ai_trainee). Tin ưu tiên ứng viên có giải thưởng và NCKH", tier:"O", company:"MB Bank", role:"MB Trainee - AI Engineer (Fresher, Intern)", loc:"Hà Nội (tin ghi cả HCM, Đà Nẵng)",
+   exp:"SV năm 4 / tốt nghiệp < 1 năm", skills:["CV / NLP / âm thanh","Python, C/C++; FastAPI/Flask","PyTorch/TensorFlow/ONNX","Onsite ≥ 7/10 buổi/tuần"], have:"Giải HSG, NCKH, 2 bài báo, PyTorch, Flask, CV + NLP", gap:"MLOps, Docker",
+   link:"https://itviec.com/it-jobs/mb-trainee-ai-engineer-fresher-intern-mb-bank-0930"},
+  {id:"o-opes", init:"Bỏ qua", initNote:"Middle/Senior, cần 3+ năm và đã dẫn dắt dự án ML production (người dùng gửi link 07/12, đã đọc)", tier:"O", company:"Opes Insurance", role:"AI Machine Learning Engineer", loc:"Hà Nội",
+   exp:"3+ năm", skills:["ML định phí, chấm điểm rủi ro","LLM, RAG, MLOps, Azure"], have:"LLM", gap:"Kinh nghiệm 3 năm",
+   link:"https://itviec.com/it-jobs/ai-machine-learning-engineer-opes-insurance-2241"},
+  {id:"o-momo-ml", init:"Đã nộp", initNote:"LinkedIn Easy Apply 11/12/2026 (Your application was sent); CV en/pdf/Doan_Quang_Thang_CV_momo_ml_trainee.pdf", tier:"O", company:"MoMo (M_Service)", role:"[MoMo Talent 2027] Trainee - Machine Learning Engineering", loc:"TP.HCM",
+   exp:"SV năm cuối / mới tốt nghiệp, <2 năm; GPA ≥3.0; IELTS 6.0/TOEIC 800", skills:["Python","ML algorithms","PyTorch","Spark"], have:"Python, PyTorch, LoRA, đánh giá model, VinFast, 2 bài báo, GPA 3.51", gap:"Chưa có chứng chỉ tiếng Anh; chưa dùng Spark",
+   link:"https://www.linkedin.com/jobs/view/4497497099/"},
+  {id:"o-momo-ds", init:"Đã nộp", initNote:"LinkedIn Easy Apply 11/12/2026 (Your application was sent); CV en/pdf/Doan_Quang_Thang_CV_momo_data_science.pdf", tier:"O", company:"MoMo (M_Service)", role:"[MoMo Talent 2027] Trainee - Data Science", loc:"TP.HCM",
+   exp:"SV năm cuối / mới tốt nghiệp, <2 năm; GPA ≥3.0; IELTS 6.0/TOEIC 800", skills:["Python","SQL","Recommender / personalization","Thống kê"], have:"Python, SQL, pandas, thí nghiệm có kiểm soát, bootstrap CI", gap:"Chưa làm recommender system; chưa có chứng chỉ tiếng Anh",
+   link:"https://www.linkedin.com/jobs/view/4497486520/"},
+  {id:"o-wrs-ai", init:"Đã nộp", initNote:"LinkedIn Easy Apply 11/12/2026 (Your application was sent; JazzHR). Trả lời: <1 năm KN, chưa có bằng, lương [ẩn]; CV en/pdf/Doan_Quang_Thang_CV_wrs_llm_engineer.pdf", tier:"O", company:"WRS Health", role:"AI Engineer (LLM, EHR)", loc:"Remote (Contract)",
+   exp:"Không ghi số năm; cần kinh nghiệm prompt + fine-tune LLM", skills:["LLM fine-tuning","Prompt engineering","Python","Hugging Face","LangChain"], have:"LoRA fine-tune Qwen/ViT5, JSON có ràng buộc, Hugging Face, Python", gap:"Chưa dùng LangChain/LlamaIndex, chưa làm y tế",
+   link:"https://www.linkedin.com/jobs/view/4498596307/"},
+  {id:"o-hitachi-ai-hcm", init:"Chuẩn bị CV", initNote:"Nộp ngoài LinkedIn (hitachids.com → Workday, cần người dùng tự tạo tài khoản). CV gợi ý: en/pdf/Doan_Quang_Thang_CV_momo_ml_trainee.pdf", tier:"B", company:"Hitachi Digital Services", role:"AI Engineer", loc:"TP.HCM",
+   exp:"1+ năm; tiếng Anh lưu loát (ghi rõ không cần khớp mọi yêu cầu)", skills:["PyTorch/TensorFlow","Pandas/NumPy","Git"], have:"PyTorch, pandas, Git, thực tập VinFast", gap:"Chưa đủ 1 năm; tiếng Anh",
+   link:"https://www.hitachids.com/job-description/?jid=R0144762&source=LinkedIn"},
+  {id:"c-techvify-cv", init:"Bỏ qua", initNote:"Quét 11/12/2026: 3+ năm, tiếng Anh lưu loát", tier:"C", company:"Techvify", role:"AI Engineer - Computer Vision", loc:"Hà Nội",
+   exp:"3+ năm", skills:[], have:"", gap:"3+ năm, tiếng Anh lưu loát",
+   link:"https://www.linkedin.com/jobs/view/4499640531/"},
+  {id:"c-fpttelecom-ai", init:"Bỏ qua", initNote:"Quét 11/12/2026: Tối thiểu 2 năm AI/ML", tier:"C", company:"FPT Telecom", role:"AI Engineer", loc:"Hà Nội",
+   exp:"2+ năm", skills:[], have:"", gap:"Tối thiểu 2 năm AI/ML",
+   link:"https://www.linkedin.com/jobs/view/4497880796/"},
+  {id:"c-techx-ai", init:"Bỏ qua", initNote:"Quét 11/12/2026: 3 năm GenAI/NLP", tier:"C", company:"TechX Corp.", role:"AI Engineer - Hanoi", loc:"Hà Nội",
+   exp:"3+ năm", skills:[], have:"", gap:"3 năm GenAI/NLP",
+   link:"https://www.linkedin.com/jobs/view/4498498120/"},
+  {id:"c-fptis-rd", init:"Bỏ qua", initNote:"Quét 11/12/2026: 3+ năm đưa model lên production", tier:"C", company:"FPT IS", role:"AI Engineer (R&D Center)", loc:"Hà Nội",
+   exp:"3+ năm", skills:[], have:"", gap:"3+ năm đưa model lên production",
+   link:"https://www.linkedin.com/jobs/view/4499638731/"},
+  {id:"c-bosch-harness", init:"Bỏ qua", initNote:"Quét 11/12/2026: 3–8 năm SWE + 1–2 năm agentic AI (người dùng đã lưu tin)", tier:"C", company:"Bosch Global Software Technologies", role:"AI Harness Software Engineer - Agentic AI & Coding Agents", loc:"TP.HCM / Hà Nội",
+   exp:"3–8 năm", skills:[], have:"", gap:"3–8 năm SWE + 1–2 năm agentic AI (người dùng đã lưu tin)",
+   link:"https://www.linkedin.com/jobs/view/4500118244/"},
+  {id:"c-savvycom-ai", init:"Bỏ qua", initNote:"Quét 11/12/2026: Từ 4 năm", tier:"C", company:"Savvycom", role:"AI/ML Engineer", loc:"Hà Nội",
+   exp:"4+ năm", skills:[], have:"", gap:"Từ 4 năm",
+   link:"https://www.linkedin.com/jobs/view/4498029696/"},
+  {id:"c-fptcorp-algo", init:"Bỏ qua", initNote:"Quét 11/12/2026: Thạc sĩ + 3 năm recommender", tier:"C", company:"FPT Corporation", role:"Algorithm Engineer (recommender)", loc:"Hà Nội",
+   exp:"3+ năm", skills:[], have:"", gap:"Thạc sĩ + 3 năm recommender",
+   link:"https://www.linkedin.com/jobs/view/4498066036/"},
+  {id:"c-alten-ml", init:"Bỏ qua", initNote:"Quét 11/12/2026: Cần kinh nghiệm propensity model đã triển khai", tier:"C", company:"ALTEN (VMO)", role:"Machine Learning Engineer (propensity)", loc:"Hà Nội",
+   exp:"Có kinh nghiệm", skills:[], have:"", gap:"Cần kinh nghiệm propensity model đã triển khai",
+   link:"https://www.linkedin.com/jobs/view/4497601844/"},
+  {id:"c-corsair-ai", init:"Bỏ qua", initNote:"Quét 11/12/2026: 2–4 năm data engineering, Databricks", tier:"C", company:"Corsair", role:"AI Engineer (data engineering)", loc:"TP.HCM",
+   exp:"2–4 năm", skills:[], have:"", gap:"2–4 năm data engineering, Databricks",
+   link:"https://www.linkedin.com/jobs/view/4488836122/"},
+  {id:"c-fram-ai", init:"Bỏ qua", initNote:"Quét 11/12/2026: 5+ năm", tier:"C", company:"fram^", role:"AI Engineer", loc:"Remote",
+   exp:"5+ năm", skills:[], have:"", gap:"5+ năm",
+   link:"https://www.linkedin.com/jobs/view/4494827178/"},
+  {id:"c-tcb-ds", init:"Bỏ qua", initNote:"Quét 11/12/2026: 3+ năm", tier:"C", company:"Techcombank", role:"Associate Data Scientist", loc:"Hà Nội",
+   exp:"3+ năm", skills:[], have:"", gap:"3+ năm",
+   link:"https://www.linkedin.com/jobs/view/4497511756/"},
+  {id:"c-rosen-ds", init:"Bỏ qua", initNote:"Quét 11/12/2026: 3–5 năm", tier:"C", company:"ROSEN Group", role:"Data Scientist", loc:"TP.HCM",
+   exp:"3–5 năm", skills:[], have:"", gap:"3–5 năm",
+   link:"https://www.linkedin.com/jobs/view/4495657101/"},
+  {id:"c-vht-algo", init:"Bỏ qua", initNote:"Quét 11/12/2026: Xử lý tín hiệu 5G, không phải AI", tier:"C", company:"Viettel High Tech", role:"Algorithm Engineer (5G/6G)", loc:"Hà Nội",
+   exp:"Mới tốt nghiệp", skills:[], have:"", gap:"Xử lý tín hiệu 5G, không phải AI",
+   link:"https://www.linkedin.com/jobs/view/4495677424/"},
+  {id:"c-vcs-de-llm", init:"Bỏ qua", initNote:"Quét 11/12/2026: 3+ năm data engineering", tier:"C", company:"Viettel Cyber Security", role:"Data Engineer (LLM)", loc:"Hà Nội",
+   exp:"3+ năm", skills:[], have:"", gap:"3+ năm data engineering",
+   link:"https://www.linkedin.com/jobs/view/4499415864/"},
+  {id:"o-momo-ai", init:"Vòng bài test", initNote:"17/12/2026: TestGorilla mời làm Cognitive Test MoMo Talent 2027 (93 câu, 42 phút: số, ngôn ngữ, trừu tượng, tư duy phản biện; có webcam; cấm dùng AI), hạn 18:00 ngày 19/12/2026. Thư chung cho chương trình, không ghi ngạch nào (đã nộp AI Eng, ML Eng, DS) | 14/12: MoMo gửi email Application Received xác nhận đã nhận hồ sơ | Nộp 14/12/2026 trên momo.careers, trang báo 'Thanks for applying to MoMo Talent!'. Kèm CV en/pdf/Doan_Quang_Thang_CV_momo_ai_engineering.pdf và bảng điểm VKU. Nơi ở Đà Nẵng, bằng Bachelor, nơi làm: cả HCM và HN. Người dùng tự tích Consent + CAPTCHA", tier:"A", company:"MoMo (M_Service)", role:"[MoMo Talent 2027] Trainee - AI Engineering (LLM Agents, NLP & Vision)", loc:"TP.HCM / Hà Nội",
+   exp:"SV năm cuối / mới tốt nghiệp, <2 năm; GPA ≥3.0; IELTS 6.0/TOEIC 800; full-time 6 tháng từ 22/02/2027", skills:["Python","PyTorch / Hugging Face","LLM app (chatbot/RAG/agent)","LoRA fine-tune","Vietnamese NLP","VLM / OCR"], have:"LoRA Qwen/ViT5 tiếng Việt, YOLO/ResNet, Depth Anything, VinFast, 2 bài báo", gap:"Chưa làm RAG/vector DB; chưa có chứng chỉ tiếng Anh",
+   link:"https://momo.careers/momo-talent"},
+  {id:"c-orione-ai", init:"Bỏ qua", initNote:"Quét 11/12/2026: Bắt buộc kinh nghiệm ngành iGaming", tier:"C", company:"Orione Softtech", role:"Artificial Intelligence Engineer (AI Executive)", loc:"Remote",
+   exp:"Có kinh nghiệm", skills:[], have:"", gap:"Bắt buộc kinh nghiệm ngành iGaming",
+   link:"https://www.linkedin.com/jobs/view/4497508415/"},
+  {id:"c-fdetimes-ai", init:"Bỏ qua", initNote:"Quét 11/12/2026: 3–7 năm, Azure", tier:"C", company:"FDE Times", role:"AI Engineer I (12 mths contract)", loc:"Việt Nam",
+   exp:"3–7 năm", skills:[], have:"", gap:"3–7 năm, Azure",
+   link:"https://www.linkedin.com/jobs/view/4488297400/"},
+  {id:"c-vcbs-ai", init:"Bỏ qua", initNote:"Quét 11/12/2026: Cần bằng ĐH, ưu tiên 2 năm", tier:"C", company:"Vietcombank Securities", role:"Chuyên viên PTPM - Tự động hóa và ứng dụng AI", loc:"Hà Nội",
+   exp:"2 năm", skills:[], have:"", gap:"Cần bằng ĐH, ưu tiên 2 năm",
+   link:"https://www.linkedin.com/jobs/view/4500810205/"},
+  {id:"c-searchapi-loop", init:"Bỏ qua", initNote:"Quét 11/12/2026: SWE mạnh, agent LLM chạy production, tiếng Anh lưu loát", tier:"C", company:"SearchApi", role:"AI Loop Engineer", loc:"Remote",
+   exp:"Có kinh nghiệm", skills:[], have:"", gap:"SWE mạnh, agent LLM chạy production, tiếng Anh lưu loát",
+   link:"https://www.linkedin.com/jobs/view/4498928472/"},
+  {id:"c-viettelai-opt", init:"Bỏ qua", initNote:"Quét 11/12/2026: 2–3 năm, quantization/vLLM", tier:"C", company:"Viettel AI", role:"Machine Learning Engineer (Model Optimization)", loc:"Hà Nội",
+   exp:"2–3 năm", skills:[], have:"", gap:"2–3 năm, quantization/vLLM",
+   link:"https://www.linkedin.com/jobs/view/4491721795/"},
+  {id:"c-trusting-voice", init:"Bỏ qua", initNote:"Quét 11/12/2026: 3+ năm backend/ML realtime", tier:"C", company:"Trusting Social", role:"VoiceAI Engineer", loc:"TP.HCM",
+   exp:"3+ năm", skills:[], have:"", gap:"3+ năm backend/ML realtime",
+   link:"https://www.linkedin.com/jobs/view/4490671097/"},
+  {id:"c-gtemas-llm", init:"Bỏ qua", initNote:"Quét 11/12/2026: 5+ năm", tier:"C", company:"Gtemas", role:"Generative AI / LLM Engineer", loc:"Việt Nam",
+   exp:"5+ năm", skills:[], have:"", gap:"5+ năm",
+   link:"https://www.linkedin.com/jobs/view/4495019562/"},
+  {id:"c-vf-3drecon", init:"Bỏ qua", initNote:"Quét 11/12/2026: 3+ năm, Gaussian Splatting/NeRF", tier:"C", company:"VinFast", role:"AI Engineer - 3D Reconstruction, Neural Rendering", loc:"Việt Nam",
+   exp:"3+ năm", skills:[], have:"", gap:"3+ năm, Gaussian Splatting/NeRF",
+   link:"https://www.linkedin.com/jobs/view/4497395223/"},
+  {id:"c-vf-neuralscene", init:"Bỏ qua", initNote:"Quét 11/12/2026: 5+ năm", tier:"C", company:"VinFast", role:"AI Engineer - Neural Scene Reconstruction", loc:"Hà Nội",
+   exp:"5+ năm", skills:[], have:"", gap:"5+ năm",
+   link:"https://www.linkedin.com/jobs/view/4489202640/"},
+  {id:"c-kci-ds", init:"Bỏ qua", initNote:"Quét 11/12/2026: 3+ năm scoring", tier:"C", company:"KCI Credit Information", role:"Data Scientist/Risk Modeler", loc:"Hà Nội",
+   exp:"3+ năm", skills:[], have:"", gap:"3+ năm scoring",
+   link:"https://www.linkedin.com/jobs/view/4496286706/"},
+  {id:"c-vcs-aidata", init:"Bỏ qua", initNote:"Quét 11/12/2026: 3+ năm, Senior", tier:"C", company:"Viettel Cyber Security", role:"AI & Data Optimization Specialist", loc:"Hà Nội",
+   exp:"3+ năm", skills:[], have:"", gap:"3+ năm, Senior",
+   link:"https://www.linkedin.com/jobs/view/4497406498/"},
+  {id:"t-imt-ai", init:"Đã nộp", initNote:"TopCV 11/12/2026 (apply-job-success, apply_id 50951567); CV en/pdf/Doan_Quang_Thang_CV_imt_ai_intern.pdf", tier:"A", company:"IMT Solutions", role:"AI Intern", loc:"TP.HCM (Tân Bình)",
+   exp:"SV năm cuối / mới tốt nghiệp; hạn 31/01/2027", skills:["Python/C#/C++","LLM","English"], have:"LoRA Qwen/ViT5, Python, C++", gap:"Tiếng Anh chưa có chứng chỉ",
+   link:"https://www.topcv.vn/viec-lam/ai-intern/2308150.html"},
+  {id:"t-saomai-cv", init:"Đã nộp", initNote:"TopCV 11/12/2026 (apply-job-success, apply_id 50951578); CV en/pdf/Doan_Quang_Thang_CV_saomai_cv_intern.pdf", tier:"A", company:"Tập đoàn Giải pháp Sao Mai", role:"Thực tập sinh AI – Computer Vision", loc:"Hà Nội",
+   exp:"SV năm 3+, 22–23 tuổi; 5 triệu/tháng", skills:["Python","OpenCV","PyTorch","Object detection"], have:"YOLOv11 + ResNet50 cà phê (~87%), gán nhãn ~900 ảnh", gap:"Chưa làm defect detection công nghiệp",
+   link:"https://www.topcv.vn/viec-lam/thuc-tap-sinh-ai-computer-vision-ai-intern/2357244.html"},
+  {id:"t-elcom-egen", init:"Đã nộp", initNote:"TopCV 11/12/2026 (apply-job-success, apply_id 50951588); CV en/pdf/Doan_Quang_Thang_CV_elcom_ai_intern.pdf", tier:"A", company:"ELCOM", role:"AI Engineer Intern (E-GEN Talent Program 2026)", loc:"Hà Nội",
+   exp:"SV năm cuối, GPA ≥3.2, ≥28 giờ/tuần; TOEIC 600", skills:["ML/DL","GenAI","Multimodal","Edge AI"], have:"GPA 3.51, giải NCKH, 2 bài báo, VinFast", gap:"Chưa có TOEIC",
+   link:"https://www.topcv.vn/viec-lam/ai-engineer-intern-e-gen-talent-program/2375128.html"},
+  {id:"t-blueoc-physai", init:"Đã nộp", initNote:"TopCV 11/12/2026 (apply-job-success, apply_id 50951594); CV en/pdf/Doan_Quang_Thang_CV_blueoc_physical_ai.pdf", tier:"A", company:"BlueOC", role:"Physical AI & Autonomous Systems R&D Research Intern", loc:"Hà Nội (Ocean Park)",
+   exp:"SV năm 3+, onsite ≥4 buổi/tuần, 12 tuần", skills:["Python","Git","ADAS simulation","RL","Robotics"], have:"SLAM xe thật ở VinFast, thí nghiệm tái lập", gap:"Chưa dùng Isaac Lab/RL",
+   link:"https://www.topcv.vn/viec-lam/physical-ai-autonomous-systems-rd-research-intern/2359905.html"},
+  {id:"t-digisol-ai", init:"Đã nộp", initNote:"TopCV 11/12/2026 (apply-job-success, apply_id 50951602); CV en/pdf/Doan_Quang_Thang_CV_digisol_ai_engineer.pdf", tier:"B", company:"Giải pháp Trí tuệ số", role:"Chuyên viên AI Engineer (Fresher)", loc:"TP.HCM",
+   exp:"Fresher, tin ghi cần bằng ĐH; 12–15 triệu", skills:["Python","REST/JSON/SQL","LLM API","RAG"], have:"Python, Flask, JSON, SQL, dự án LLM", gap:"Chưa tốt nghiệp (2027), chưa làm RAG",
+   link:"https://www.topcv.vn/viec-lam/chuyen-vien-ai-engineer-uu-tien-tri-tue-nhan-tao/2361922.html"},
+  {id:"t-altius-ai", init:"Đã nộp", initNote:"TopCV 11/12/2026 (apply-job-success, apply_id 50951609); CV en/pdf/Doan_Quang_Thang_CV_altius_ai_intern.pdf", tier:"B", company:"Altius Link Việt Nam", role:"Thực tập sinh dự án Trí tuệ nhân tạo", loc:"Hà Nội",
+   exp:"Đang học ĐH; 3.8–5.5 triệu", skills:["Python","GenAI/LLM","Automation","PoC"], have:"LLM, CV, n8n, Python", gap:"Tiếng Nhật (lợi thế)",
+   link:"https://www.topcv.vn/viec-lam/thuc-tap-sinh-du-an-tri-tue-nhan-tao/2375798.html"},
+  {id:"t-mb-ai-all", init:"Đã nộp", initNote:"TopCV 11/12/2026 (apply-job-success, apply_id 50951615); CV en/pdf/Doan_Quang_Thang_CV_mb_ai_trainee.pdf", tier:"A", company:"MB Bank", role:"AI Engineer (All Level – CV/NLP/LLM), nhận SV tài năng và fresher", loc:"Hà Nội",
+   exp:"SV tài năng / fresher / có kinh nghiệm", skills:["Python/C++","PyTorch","CV/NLP","MLOps"], have:"YOLO/ResNet, LoRA, VinFast, 2 bài báo", gap:"Chưa có Docker/MLOps",
+   link:"https://www.topcv.vn/brand/nganhangthuongmaicophanquandoi/tuyen-dung/ai-engineer-all-level-computer-vision-nlp-llm-khoi-cong-nghe-thong-tin-2026td450582-j2376345.html"},
+  {id:"i-mb-agentic", init:"Bỏ qua", initNote:"Quét ITviec 11/12/2026: Thiên về backend/microservice, cần kinh nghiệm backend thực tế", tier:"C", company:"MB Bank", role:"Agentic Engineer (Python/Go/C/C++ Backend & AI Agents)", loc:"Hà Nội",
+   exp:"Fresher nhận nhưng cần backend", skills:[], have:"", gap:"Thiên về backend/microservice, cần kinh nghiệm backend thực tế",
+   link:"https://itviec.com/it-jobs/agentic-engineer-python-go-c-c-backend-ai-agents-mb-bank-1228"},
+  {id:"i-mb-aiswe", init:"Bỏ qua", initNote:"Quét ITviec 11/12/2026: Thiên về backend (người dùng không làm dev)", tier:"C", company:"MB Bank", role:"AI Software Engineer (Python/Go/C/C++ & AI Agents)", loc:"Hà Nội",
+   exp:"Fresher nhận nhưng cần backend", skills:[], have:"", gap:"Thiên về backend (người dùng không làm dev)",
+   link:"https://itviec.com/it-jobs/ai-software-engineer-python-go-c-c-ai-agents-mb-bank-1428"},
+  {id:"i-deliveree-llm", init:"Bỏ qua", initNote:"Quét ITviec 11/12/2026: Tối thiểu 2 năm backend", tier:"C", company:"Deliveree", role:"AI Engineer (LLM)", loc:"TP.HCM",
+   exp:"2+ năm", skills:[], have:"", gap:"Tối thiểu 2 năm backend",
+   link:"https://itviec.com/it-jobs/ai-engineer-llm-deliveree-on-demand-logistics-4545"},
+  {id:"i-fpt-llmrag", init:"Bỏ qua", initNote:"Quét ITviec 11/12/2026: 3+ năm, AWS", tier:"C", company:"FPT Software", role:"AI Engineer (LLM/RAG)", loc:"TP.HCM",
+   exp:"3+ năm", skills:[], have:"", gap:"3+ năm, AWS",
+   link:"https://itviec.com/it-jobs/ai-engineer-llm-rag-signing-bonus-up-to-30m-fpt-software-3337"},
+  {id:"i-mbamc-ai", init:"Bỏ qua", initNote:"Quét ITviec 11/12/2026: Cần tốt nghiệp + 1 năm, big data realtime", tier:"C", company:"MBAMC", role:"Kỹ sư AI", loc:"Hà Nội",
+   exp:"1+ năm", skills:[], have:"", gap:"Cần tốt nghiệp + 1 năm, big data realtime",
+   link:"https://itviec.com/it-jobs/ky-su-ai-mbamc-5213"},
+  {id:"i-elcom-applied", init:"Bỏ qua", initNote:"Quét ITviec 11/12/2026: 2–3 năm, Docker/K8s", tier:"C", company:"Elcom", role:"Applied AI Engineer (AI Agent, LLM)", loc:"Hà Nội",
+   exp:"2–3 năm", skills:[], have:"", gap:"2–3 năm, Docker/K8s",
+   link:"https://itviec.com/it-jobs/applied-ai-engineer-ai-agent-llm-elcom-3627"},
+  {id:"i-cnc-ai", init:"Bỏ qua", initNote:"Quét ITviec 11/12/2026: 6 tháng–1 năm, thiên RPA", tier:"C", company:"Hộ Kinh Doanh CNC", role:"AI Engineer (RPA/tự động hoá)", loc:"Hà Nội",
+   exp:"6 tháng–1 năm", skills:[], have:"", gap:"6 tháng–1 năm, thiên RPA",
+   link:"https://itviec.com/it-jobs/ai-engineer-ho-kinh-doanh-cnc-0412"},
+  {id:"i-btmh-ai", init:"Bỏ qua", initNote:"Quét ITviec 11/12/2026: ≥2 năm AI/ML hoặc RPA", tier:"C", company:"Bảo Tín Mạnh Hải", role:"AI Engineer (RPA, LLM, ML, API)", loc:"Hà Nội",
+   exp:"2+ năm", skills:[], have:"", gap:"≥2 năm AI/ML hoặc RPA",
+   link:"https://itviec.com/it-jobs/ai-engineer-rpa-llm-ml-api-cong-ty-co-phan-vang-bac-da-quy-bao-tin-manh-hai-1734"},
+  {id:"o-physicalrobotics-ai", init:"Đã nộp", initNote:"Google Form AI Junior - Skill Assessment 11/12/2026 (Your response has been recorded). CV: en/pdf/Junior AI Engineer – Doan Quang Thang.pdf; kinh nghiệm 2+; lương [ẩn]). Vòng 2: phỏng vấn coding + ML", tier:"A", company:"Physical Robotics AS", role:"Junior AI Engineer (humanoid robot)", loc:"Việt Nam (chưa ghi rõ thành phố)",
+   exp:"≥1 năm HOẶC ≥1 bài báo phương pháp ở hội nghị CORE B / CCF C+; đã/sắp tốt nghiệp", skills:["PyTorch","CV/NLP/signal","LLM SFT/post-training","Dữ liệu nhiễu, chuỗi thời gian","Python/C++","Toán, DSA"], have:"30+ thí nghiệm tái lập ở VinFast, LoRA SFT, dữ liệu nhiễu (teencode), 2 bài báo, SLAM", gap:"Bài báo CITA/FJCAI có thể chưa đạt CORE B/CCF C+; chưa có time series, chưa train từ đầu",
+   link:"https://forms.gle/ZJ3E9k3B4bDvzYNj7"},
+  {id:"c-kiotviet-ai", init:"Bỏ qua", initNote:"Quét TopCV 11/12/2026: yêu cầu 3 năm kinh nghiệm", tier:"C", company:"KiotViet", role:"AI Engineer (Agentic AI/LLM)", loc:"Hà Nội",
+   exp:"3 năm", skills:[], have:"", gap:"yêu cầu 3 năm kinh nghiệm", link:"https://www.topcv.vn/viec-lam/ai-engineer-agentic-ai-llm-product-signing-bonus/2368140.html"},
+  {id:"c-fpt-ai-hn", init:"Bỏ qua", initNote:"Quét TopCV 11/12/2026: yêu cầu 3 năm kinh nghiệm", tier:"C", company:"FPT (Công ty Cổ phần FPT)", role:"AI Engineer", loc:"Hà Nội",
+   exp:"3 năm", skills:[], have:"", gap:"yêu cầu 3 năm kinh nghiệm", link:"https://www.topcv.vn/viec-lam/ai-engineer/2342094.html"},
+  {id:"c-boranet-aivideo", init:"Bỏ qua", initNote:"Quét TopCV 11/12/2026: sản xuất video AI, không phải ML; ở Bắc Ninh", tier:"C", company:"Boranet VN", role:"AI Engineer in AI Video Production", loc:"Bắc Ninh",
+   exp:"1 năm", skills:[], have:"", gap:"sản xuất video AI, không phải ML; ở Bắc Ninh", link:"https://www.topcv.vn/viec-lam/ai-engineer-in-ai-video-production-automation-luong-tu-15-25-trieu-thang/2372717.html"},
+  {id:"c-thaison-ai", init:"Bỏ qua", initNote:"Quét TopCV 11/12/2026: dùng công cụ AI cho tài liệu may mặc, làm cả thứ Bảy", tier:"C", company:"Thái Sơn S.P", role:"Chuyên viên ứng dụng AI trong sản xuất", loc:"TP.HCM",
+   exp:"1 năm", skills:[], have:"", gap:"dùng công cụ AI cho tài liệu may mặc, làm cả thứ Bảy", link:"https://www.topcv.vn/viec-lam/chuyen-vien-ung-dung-ai-trong-san-xuat/2377755.html"},
+  {id:"i-truyenthong-aird", init:"Chưa nộp", initNote:"Thấy trên Indeed 11/12/2026. Indeed đóng tab khi agent đọc mô tả: mở tay để xem yêu cầu. Không có trên TopCV", tier:"O", company:"CTCP Giải pháp Công nghệ Truyền thông", role:"AI Research & Development Intern", loc:"TP.HCM",
+   exp:"Chưa đọc được", skills:[], have:"", gap:"Chưa đọc được mô tả", link:"https://vn.indeed.com/viewjob?jk=87bc06cbbf173ae2"},
+  {id:"i-tara-ai", init:"Chưa nộp", initNote:"Thấy trên Indeed 11/12/2026. Indeed đóng tab khi agent đọc mô tả: mở tay để xem yêu cầu. Không có trên TopCV", tier:"O", company:"CTCP Tara", role:"AI Intern", loc:"TP.HCM",
+   exp:"Chưa đọc được", skills:[], have:"", gap:"Chưa đọc được mô tả", link:"https://vn.indeed.com/viewjob?jk=40b00d502a58428e"},
+  {id:"i-4b-ai", init:"Chưa nộp", initNote:"Thấy trên Indeed 11/12/2026. Indeed đóng tab khi agent đọc mô tả: mở tay để xem yêu cầu. Không có trên TopCV", tier:"O", company:"CTCP TMDV 4B", role:"Thực tập sinh AI Engineer", loc:"TP.HCM",
+   exp:"Chưa đọc được", skills:[], have:"", gap:"Chưa đọc được mô tả", link:"https://vn.indeed.com/viewjob?jk=6873d50e6e312924"},
+  {id:"i-luxhome-ai", init:"Chưa nộp", initNote:"Thấy trên Indeed 11/12/2026. Indeed đóng tab khi agent đọc mô tả: mở tay để xem yêu cầu. Không có trên TopCV", tier:"O", company:"Luxhome Technology", role:"Thực tập sinh AI Applications", loc:"TP.HCM",
+   exp:"Chưa đọc được", skills:[], have:"", gap:"Chưa đọc được mô tả", link:"https://vn.indeed.com/viewjob?jk=7fc75b54359a491d"},
+  {id:"i-finpros-quant", init:"Chưa nộp", initNote:"Thấy trên Indeed 11/12/2026. Indeed đóng tab khi agent đọc mô tả: mở tay để xem yêu cầu. Không có trên TopCV", tier:"O", company:"Finpros", role:"AI Quantitative Researcher Intern", loc:"TP.HCM",
+   exp:"Chưa đọc được", skills:[], have:"", gap:"Chưa đọc được mô tả", link:"https://vn.indeed.com/viewjob?jk=1d8b47044df78ef5"},
+  {id:"i-greenfeed-ai", init:"Chưa nộp", initNote:"Thấy trên Indeed 11/12/2026. Indeed đóng tab khi agent đọc mô tả: mở tay để xem yêu cầu. Không có trên TopCV", tier:"O", company:"GreenFeed", role:"AI Engineer", loc:"TP.HCM",
+   exp:"Chưa đọc được", skills:[], have:"", gap:"Chưa đọc được mô tả", link:"https://vn.indeed.com/viewjob?jk=8e48fc864092f1a8"},
+  {id:"i-govi-agent", init:"Chưa nộp", initNote:"Thấy trên Indeed 11/12/2026. Indeed đóng tab khi agent đọc mô tả: mở tay để xem yêu cầu. Không có trên TopCV", tier:"O", company:"Govi", role:"Chuyên viên Phát triển AI Agent", loc:"Hà Nội",
+   exp:"Chưa đọc được", skills:[], have:"", gap:"Chưa đọc được mô tả", link:"https://vn.indeed.com/viewjob?jk=0a2f86846c19e108"},
+  {id:"o-inda-ai-de", init:"Đã nộp", initNote:"Email tới [email ẩn] 12/12/2026 (có trong mục Đã gửi), kèm en/pdf/Doan_Quang_Thang_CV_inda_ai_de.pdf. Khai đi làm full-time Hà Nội từ 15/12/2026", tier:"O", company:"INDA", role:"AI Engineer định hướng Data Engineer", loc:"Hà Nội (Thanh Xuân)",
+   exp:"Tối thiểu 1 năm AI Engineer", skills:["Database, SQL","AI/ML, LLM, Prompt Engineering (lợi thế)","Sẵn sàng làm nghiệp vụ, hệ thống, kiểm thử, Data Engineer"], have:"SQL, pandas, xây dataset ~18.500 câu, LoRA SFT Qwen/ViT5, dữ liệu xe VinFast", gap:"Chưa đủ 1 năm đi làm (thực tập + nghiên cứu từ năm 3); chưa có pipeline DE thật (Spark/Airflow)",
+   link:"mailto:[email ẩn]"},
+  {id:"c-vnpt-it-de", init:"Bỏ qua", initNote:"Người dùng gửi 12/12/2026. Cần đã tốt nghiệp, chứng chỉ quốc tế CNTT, ≥1 năm Big Data (Hadoop/Spark/Kafka). Hạn 14/12/2026", tier:"C", company:"VNPT-IT", role:"Kỹ sư dữ liệu - Data Engineer", loc:"Hà Nội",
+   exp:"≥1 năm phát triển hệ thống Big Data; đã tốt nghiệp", skills:["Hadoop, Spark/PySpark, Kafka, Hive","SQL/NoSQL","Chứng chỉ quốc tế CNTT"], have:"SQL, Python, pandas", gap:"Chưa tốt nghiệp, không có Big Data, không có chứng chỉ quốc tế; không phải job AI", link:"https://tuyendung.vnpt.vn/tim-viec-lam/ky-su-du-lieu-data-engineer-jid5062.html"},
+  {id:"c-vnpt-ai-dl", init:"Bỏ qua", initNote:"Đọc 12/12/2026: vai trò dẫn dắt (định hướng kiến trúc, đào tạo đội ngũ), bắt buộc bằng tốt nghiệp + bảng điểm. Hạn 30/12/2026", tier:"C", company:"VNPT AI", role:"Kỹ sư Học sâu (1 người)", loc:"Hà Nội / TP.HCM / Đà Nẵng",
+   exp:"Kinh nghiệm chuyên sâu, dẫn dắt kỹ thuật; ưu tiên thạc sĩ/tiến sĩ", skills:["CNN/Transformer/ViT/GNN/Diffusion","Distributed & mixed precision training","TensorRT/ONNX, quantization","MLOps"], have:"PyTorch, YOLO/ResNet, LoRA, 30+ thí nghiệm, 2 bài báo", gap:"Vai trò senior/lead; chưa tốt nghiệp; chưa có TensorRT/ONNX, huấn luyện phân tán", link:"https://tuyendung.vnpt.vn/tim-viec-lam/ky-su-hoc-sau-jid5190.html"},
+  {id:"o-vnpt-ai-research", init:"Đã nộp", initNote:"Nộp 14/12/2026 trên tuyendung.vnpt.vn: agent điền form + tải bảng điểm và CV en/pdf/Doan_Quang_Thang_CV_vnpt_ai_research.pdf; người dùng tự tích đồng ý dữ liệu và bấm XÁC NHẬN, báo 'nộp rồi'. Trang không hiện thông báo, Gmail chưa có thư VNPT: theo dõi email. Không có bằng tốt nghiệp (tin ghi bắt buộc)", tier:"O", company:"VNPT AI", role:"Kỹ sư Nghiên cứu trí tuệ nhân tạo (3 người)", loc:"Hà Nội / TP.HCM / Đà Nẵng",
+   exp:"Đã tốt nghiệp ĐH; ưu tiên thạc sĩ/tiến sĩ hoặc kinh nghiệm nghiên cứu AI", skills:["ML/DL, xác suất, tối ưu","NLP/CV/LLM/Agent","Tái hiện và cải tiến paper","Thiết kế thí nghiệm, viết bài báo"], have:"2 bài báo (CITA 2025, FJCAI 2026), Giải Nhất NCKH, 30+ thí nghiệm có CI ở VinFast, fine-tune 5 LLM", gap:"Chưa có bằng tốt nghiệp (bắt buộc), chưa có bảng điểm file; chưa tái hiện paper từ đầu", link:"https://tuyendung.vnpt.vn/tim-viec-lam/ky-su-nghien-cuu-tri-tue-nhan-tao-jid5188.html"},
+  {id:"o-cazoodle-agentic", init:"Đã nộp", initNote:"ĐÃ NỘP 16/12/2026 19:22 qua Saramin (trang báo Ứng tuyển thành công), kèm thư giới thiệu tiếng Anh. CV en/pdf/Doan_Quang_Thang_CV_cazoodle_agentic_ai.pdf", tier:"O", company:"Cazoodle", role:"AI Researcher / Research Engineer, Agentic AI (Junior)", loc:"Remote hoặc Hà Nội",
+   exp:"1+ năm nghiên cứu AI/NLP; lương thỏa thuận", skills:["LLM, fine-tuning","Agent, RAG, information retrieval","Thiết kế thí nghiệm","Tiếng Anh giao tiếp tốt"], have:"2 bài báo, fine-tune LLM, chatbot RAG, nghiên cứu từ 05/2024", gap:"Tiếng Anh, CV chưa có dự án RAG cụ thể", link:"https://saramin.vn/viec-lam/ai-researcher-research-engineer-agentic-ai-junior-senior-remote-physically-cazoodle-2148541"},
+  {id:"o-tts-it-boduamiu", init:"Đã nộp", initNote:"ĐÃ GỬI 16/12/2026 qua email [email ẩn] (tin không ghi tên công ty, email Gmail cá nhân). CV tiếng Việt pdf/Doan_Quang_Thang_CV_VI_1_trang.pdf. Thư nói rõ: đã làm nhiều chatbot có RAG, chưa làm CRM. Nếu họ đòi phí hoặc giấy tờ tuỳ thân thì dừng", tier:"O", company:"(Không ghi tên, tuyển qua Gmail)", role:"Thực tập sinh IT (Chatbot AI, CRM)", loc:"Remote (ưu tiên Đà Nẵng)",
+   exp:"SV năm cuối/mới tốt nghiệp CNTT, GPA ≥ 3.2, full-time; 3 triệu/tháng, cấp Claude Max", skills:["Dự án Chatbot AI","Dự án CRM","Công cụ AI hỗ trợ lập trình, review code"], have:"Chatbot có RAG, LLM, GPA 3.51, VKU, ở Đà Nẵng", gap:"Chưa làm CRM; thiên về dev sản phẩm", link:""},
+  {id:"o-plenty-researcher", init:"Vòng bài test", initNote:"17/12/2026 14:52: mời làm BÀI TẬP (Google Doc [link ẩn]), hạn 72 giờ, tức khoảng 14:52 ngày 20/12/2026. Viết bằng lời của mình | ĐÃ NỘP 16/12/2026 qua email [email ẩn] (hạn 25/12). CV en/pdf/Doan_Quang_Thang_CV_plenty_talent_researcher.pdf, có link LinkedIn. Việc ngoài ngành AI: tìm ứng viên cấp cao cho startup Mỹ. Chưa hứa gì về thời gian làm việc; cần hỏi giờ làm và hợp đồng nếu được gọi", tier:"O", company:"Plenty Search", role:"Talent Researcher Trainee", loc:"Remote (Việt Nam)",
+   exp:"Không cần kinh nghiệm; đào tạo có lương 8–12 tuần, từ 500 USD/tháng", skills:["Nghiên cứu thông tin","LinkedIn Recruiter, Crunchbase","Tiếng Anh giao tiếp tốt","Cẩn thận, tự chủ"], have:"Kinh nghiệm nghiên cứu, 2 bài báo, xử lý dữ liệu", gap:"Chưa làm tuyển dụng; chưa có chứng chỉ tiếng Anh", link:"https://plentysearch.com"},
+  {id:"o-tma-intern", init:"Bị từ chối", initNote:"15/12/2026 09:32: TMA gửi email từ chối (kỹ năng chưa đáp ứng yêu cầu đợt này, không nêu chi tiết) | ĐÃ NỘP 14/12/2026 qua form tma.vn, trang báo \"Gửi thành công\". Đọc 14/12/2026. TMA Industry Internship, nhận hồ sơ liên tục (không ghi hạn). Người dùng chọn TP.HCM. File nộp: tma_20261214/Doan_Quang_Thang_CV_BangDiem_TMA.pdf (CV + bảng điểm). Chưa có giấy giới thiệu VKU: bổ sung sau. Bảng điểm có dòng học kỳ 2 2023-2024 bị lặp, cần người dùng kiểm tra", tier:"O", company:"TMA Solutions", role:"Thực tập sinh (TMA Industry Internship), ghi vị trí AI Engineer Intern", loc:"TP.HCM",
+   exp:"Sinh viên CNTT từ năm 3, full-time tối thiểu 3 tháng", skills:["CV tiếng Anh","Bảng điểm, giấy giới thiệu trường, ảnh 3x4","Bài test IQ và tiếng Anh","Phỏng vấn"], have:"CV tiếng Anh, bảng điểm GPA 3.51, thực tập AI VinFast, 2 bài báo", gap:"Chưa có giấy giới thiệu của trường; trùng lịch nếu đậu Bosch (04/01–25/06/2027)", link:"https://www.tma.vn/tuyen-dung/thuc-tap"},
+];
+
+const KEY = "jobTracker.v1";
+const TIER_LABEL = {A:"A", B:"B", C:"C", O:"Khác"};
+// Lưu trữ: chạy qua job_tracker_server.py thì ghi vào file job_tracker_db.json;
+// mở thẳng file .html thì lưu tạm trong trình duyệt (localStorage).
+let state = {}, canStore = true, useServer = false;
+try { state = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { canStore = false; }
+const save = () => {
+  if (useServer) {
+    fetch("/api/state", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(state)})
+      .then(r => { if (!r.ok) throw 0; setBadge("Đã lưu vào job_tracker_db.json", "have"); })
+      .catch(() => setBadge("Không ghi được file: server đã tắt? Chạy lại python3 job_tracker_server.py", "gap"));
+  } else if (canStore) {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { canStore = false; }
+  }
+};
+function setBadge(text, cls) {
+  let el = document.getElementById("storeBadge");
+  if (!el) { document.querySelector(".sub").insertAdjacentHTML("afterend", '<p id="storeBadge" class="sub"></p>'); el = document.getElementById("storeBadge"); }
+  el.className = "sub " + cls; el.textContent = text;
+}
+async function initStore() {
+  if (location.protocol.startsWith("http")) {
+    try {
+      const r = await fetch("/api/state", {cache: "no-store"});
+      if (r.ok) {
+        const fileState = await r.json();
+        useServer = true;
+        // Lần đầu dùng file DB: chuyển dữ liệu cũ trong trình duyệt sang file.
+        if (!Object.keys(fileState).length && Object.keys(state).length) { save(); }
+        else state = fileState;
+        setBadge("Đang lưu vào file job_tracker_db.json", "have");
+        return;
+      }
+    } catch (e) {}
+  }
+  setBadge(canStore
+    ? "Đang lưu tạm trong trình duyệt. Muốn lưu ra file: chạy python3 job_tracker_server.py rồi mở http://127.0.0.1:8770"
+    : 'Trình duyệt này không cho lưu dữ liệu: chạy python3 job_tracker_server.py rồi mở http://127.0.0.1:8770, hoặc bấm "Xuất CSV" trước khi đóng.', "gap");
+}
+const st = j => (state[j.id] && state[j.id].status) || j.init || (j.closed ? "Đang đóng – chờ mở" : "Chưa nộp");
+const nt = j => (state[j.id] && state[j.id].note) || j.initNote || "";
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+const fCompany = document.getElementById("fCompany");
+[...new Set(JOBS.map(j => j.company))].forEach(c => fCompany.add(new Option(c, c)));
+const fStatus = document.getElementById("fStatus");
+STATUSES.forEach(s => fStatus.add(new Option(s, s)));
+
+let sortKey = null, sortDir = 1;
+document.querySelectorAll("th[data-k]").forEach(th => th.addEventListener("click", () => {
+  const k = th.dataset.k; sortDir = sortKey === k ? -sortDir : 1; sortKey = k; render();
+}));
+["q","fTier","fCompany","fStatus"].forEach(id => document.getElementById(id).addEventListener("input", render));
+
+function render() {
+  const q = document.getElementById("q").value.trim().toLowerCase();
+  const ft = document.getElementById("fTier").value, fc = fCompany.value, fs = fStatus.value;
+  let list = JOBS.filter(j =>
+    (!ft || j.tier === ft) && (!fc || j.company === fc) && (!fs || st(j) === fs) &&
+    (!q || [j.company, j.role, j.loc, j.exp, j.have, j.gap, ...j.skills].join(" ").toLowerCase().includes(q)));
+  if (sortKey) list = [...list].sort((a, b) => {
+    const va = sortKey === "status" ? st(a) : sortKey === "role" ? a.company + a.role : a[sortKey];
+    const vb = sortKey === "status" ? st(b) : sortKey === "role" ? b.company + b.role : b[sortKey];
+    return String(va).localeCompare(String(vb), "vi") * sortDir;
+  });
+  document.getElementById("rows").innerHTML = list.map(j => `
+    <tr class="${j.closed ? "closed" : ""}">
+      <td class="c-tier"><span class="tier t${j.tier}">${TIER_LABEL[j.tier]}</span></td>
+      <td class="c-role"><div class="role">${esc(j.role)}</div><div class="company">${esc(j.company)} · ${esc(j.loc)}</div></td>
+      <td class="c-exp">${esc(j.exp)}</td>
+      <td class="c-skill"><ul class="sk">${j.skills.map(s => `<li>${esc(s)}</li>`).join("")}</ul></td>
+      <td class="c-fit fit"><p class="have">✓ ${esc(j.have)}</p><p class="gap">△ ${esc(j.gap)}</p></td>
+      <td class="c-status"><select data-id="${j.id}" data-f="status">${STATUSES.map(s => `<option${s === st(j) ? " selected" : ""}>${s}</option>`).join("")}</select></td>
+      <td class="c-note"><textarea data-id="${j.id}" data-f="note" placeholder="Ngày nộp, người liên hệ…">${esc(nt(j))}</textarea></td>
+      <td><a href="${j.link}" target="_blank" rel="noopener">Mở tin</a></td>
+    </tr>`).join("");
+  document.querySelectorAll("[data-id]").forEach(el => el.addEventListener("change", () => {
+    const id = el.dataset.id; state[id] = state[id] || {}; state[id][el.dataset.f] = el.value; save(); stats();
+    if (el.dataset.f === "status" && fStatus.value) render();
+  }));
+  stats();
+}
+
+function stats() {
+  const count = f => JOBS.filter(f).length;
+  const cards = [
+    ["Tổng số tin", JOBS.length],
+    ["Nhóm A · nộp ngay", count(j => j.tier === "A")],
+    ["Đã nộp", count(j => ["Đã nộp","Nhờ giới thiệu","Vòng bài test","Phỏng vấn","Offer"].includes(st(j)))],
+    ["Vòng bài test", count(j => st(j) === "Vòng bài test")],
+    ["Phỏng vấn", count(j => st(j) === "Phỏng vấn")],
+    ["Offer", count(j => st(j) === "Offer")],
+  ];
+  document.getElementById("stats").innerHTML = cards.map(([l, v]) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("");
+}
+
+document.getElementById("export").addEventListener("click", () => {
+  const rows = [["Nhóm","Công ty","Vị trí","Địa điểm","Kinh nghiệm","Kỹ năng cần","Đã có","Còn thiếu","Trạng thái","Ghi chú","Link"]];
+  JOBS.forEach(j => rows.push([TIER_LABEL[j.tier], j.company, j.role, j.loc, j.exp, j.skills.join("; "), j.have, j.gap, st(j), nt(j), j.link]));
+  const csv = "﻿" + rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], {type: "text/csv;charset=utf-8"}));
+  a.download = "theo_doi_ung_tuyen.csv"; a.click();
+});
+
+// Câu hỏi gặp trong các form ứng tuyển. given = câu đã trả lời khi nộp; tip = lưu ý.
+const QA = [
+  {group:"Physical Robotics AS · Junior AI Engineer", src:"Google Form “AI Junior - Skill Assessment”, ĐÃ NỘP 11/12/2026. Vòng 2 là phỏng vấn coding + ML, dễ hỏi đúng các ý tự chấm ở đây. Form ghi: câu trả lời do AI viết sẽ bị đánh dấu.",
+   items:[
+    {id:"pr-exp", q:"How many years of relevant experience do you have in AI sector? (including internships, research, or personal projects)", opt:"1+ / 2+ / 3+ / 4+ / Other", given:"2+ (nghiên cứu từ năm 3, dự án bệnh cà phê từ 05/2024)", tip:"Họ tính cả nghiên cứu và dự án cá nhân."},
+    {id:"pr-ml1a", q:"ML1: Can you replicate the architecture from a research paper?", opt:"Thang 1–5: 1 không làm được · 2 biết qua · 3 hiểu khái niệm · 4 làm được nếu có hướng dẫn · 5 tự làm không cần tài liệu"},
+    {id:"pr-ml1b", q:"ML1: Can you redesign a SOTA model to adapt to new requirements?", opt:"Thang 1–5"},
+    {id:"pr-ml2a", q:"ML2: Can you optimize inference or training time using TensorRT or ONNX?", opt:"Thang 1–5", tip:"Chưa dùng TensorRT/ONNX trong dự án nào."},
+    {id:"pr-ml2b", q:"ML2: Can you implement an FSDP or DDP training strategy?", opt:"Thang 1–5"},
+    {id:"pr-cs1a", q:"CS1: Can you analyze the Big-O notation of a given algorithm?", opt:"Thang 1–5"},
+    {id:"pr-cs1b", q:"CS1: Can you implement data structures such as a heap or algorithms like quicksort?", opt:"Thang 1–5"},
+    {id:"pr-cs2a", q:"CS2: Can you structure and implement three different design patterns?", opt:"Thang 1–5"},
+    {id:"pr-cs2b", q:"CS2: Do you have a solid understanding of object-oriented programming (OOP)?", opt:"Thang 1–5"},
+    {id:"pr-why-robot", q:"What interests you most about working in a robotics/hardware concept?", given:"Dữ liệu xe thật ở VinFast: SLAM ổn trên lý thuyết nhưng hỏng trên video bãi đỗ thật; robot chỉ tốt khi máy chạy được ngoài đời thật."},
+    {id:"pr-why-company", q:"Why are you interested in joining our company?", given:"Muốn làm AI cho robot hình người thật, không chỉ demo; bước tiếp theo sau việc làm hệ thống camera chạy ổn trên xe thật; team nhỏ, chuẩn cao."},
+    {id:"pr-proud", q:"Tell us about a project you're most proud of that reflects the skills in the JD.", given:"Thực tập SLAM VinFast: 30+ thí nghiệm, so LiDAR, bootstrap CI; +51% điểm 3D đúng/s, −29% sai số quỹ đạo; Depth Anything V2 bỏ ~85% điểm sai."},
+    {id:"pr-salary", q:"What is your expected gross monthly salary (VND)?", given:"15,000,000 VND (negotiable)", tip:"Agent tự điền theo mức 15 triệu đã chọn cho Eureka; người dùng chưa chốt mức riêng cho job full-time."},
+   ]},
+  {group:"WRS Health · AI Engineer (LLM)", src:"LinkedIn Easy Apply (JazzHR), 11/12/2026.",
+   items:[
+    {id:"wrs-exp", q:"How many years of professional experience do you have in AI Engineering, Machine Learning, or a related field?", opt:"Less than 1 year / 1-2 / 3-4 / 5+", given:"Less than 1 year", tip:"Câu hỏi ghi “professional” nên chọn theo kinh nghiệm đi làm; form nào tính cả nghiên cứu thì chọn theo nghiên cứu."},
+    {id:"wrs-areas", q:"Which areas of AI have you had hands-on experience with?", given:"GenAI/LLM, NLP, Computer Vision, ML/DL"},
+    {id:"wrs-lang", q:"Which programming languages and tools do you have professional experience with?", given:"Python, C++"},
+    {id:"wrs-fw", q:"Which NLP and AI frameworks have you worked with?", given:"Hugging Face Transformers, PyTorch"},
+    {id:"wrs-degree", q:"Do you have a Bachelor's Degree in IT, CS, SE or a related field?", given:"No (tốt nghiệp 2027)"},
+    {id:"wrs-salary", q:"How much is your asking salary for this role? (in USD)", given:"600", tip:"Quy từ mức 15 triệu/tháng. Nên chốt một mức chung cho job remote."},
+   ]},
+  {group:"MoMo Talent 2027 · Trainee AI Engineering", src:"Form momo.careers, 11/12/2026 (chưa nộp).",
+   items:[
+    {id:"momo-avail", q:"Are you available to join MoMo full-time from 22/02/2027?", opt:"Yes / No (please specify)"},
+    {id:"momo-loc", q:"Preferred work location during the program", opt:"TP.HCM / Hà Nội"},
+    {id:"momo-ref", q:"Were you referred to this program by any current MoMo employee?", opt:"Yes / No"},
+    {id:"momo-transcript", q:"Upload an Academy Transcript (bắt buộc)", tip:"Cần file bảng điểm PDF; nhiều chương trình trainee khác cũng hỏi."},
+   ]},
+  {group:"EON TECH · AI Developer Intern", src:"LinkedIn Easy Apply, 06/12/2026.",
+   items:[
+    {id:"eon-degree", q:"Do you have a Bachelor's degree?", given:"No"},
+    {id:"eon-sat", q:"Can you work on Saturdays?", given:"No"},
+    {id:"eon-iq", q:"Is your IQ 140+?", given:"Yes (người dùng chọn)"},
+   ]},
+];
+const qaVal = id => (state["qa:" + id] && state["qa:" + id].answer) || "";
+function renderQA() {
+  document.getElementById("qa").innerHTML = QA.map(g => `
+    <section class="qa-group"><h2>${esc(g.group)}</h2><p class="src">${esc(g.src)}</p>
+    ${g.items.map(it => `<div class="qa-item">
+      <div><div class="qa-q">${esc(it.q)}</div>
+        ${it.opt ? `<div class="qa-opt">${esc(it.opt)}</div>` : ""}
+        ${it.given ? `<div class="qa-given">Đã trả lời khi nộp: ${esc(it.given)}</div>` : ""}
+        ${it.tip ? `<div class="qa-tip">△ ${esc(it.tip)}</div>` : ""}</div>
+      <textarea data-qa="${it.id}" placeholder="Câu trả lời / điểm tự chấm của bạn…">${esc(qaVal(it.id))}</textarea>
+    </div>`).join("")}</section>`).join("");
+  document.querySelectorAll("[data-qa]").forEach(el => el.addEventListener("change", () => {
+    state["qa:" + el.dataset.qa] = {answer: el.value}; save();
+  }));
+}
+function showTab(t) {
+  document.getElementById("pane-jobs").hidden = t !== "jobs";
+  document.getElementById("pane-qa").hidden = t !== "qa";
+  document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === t));
+  if (location.hash !== "#" + t) history.replaceState(null, "", "#" + t);
+}
+document.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click", () => showTab(b.dataset.tab)));
+
+initStore().then(() => { render(); renderQA(); showTab(location.hash === "#qa" ? "qa" : "jobs"); });
+</script>
+</body>
+</html>
